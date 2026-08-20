@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+/* ==========================
+   Fonts
+========================== */
+
+@font-face {
+  font-family: 'Clash Display';
+  src: url('../assets/fonts/ClashDisplay-Variable.woff2') format('woff2');
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Satoshi';
+  src: url('../assets/fonts/Satoshi-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================
+            Theme
+========================== */
+
+@theme {
+  /* Colors */
+
+  --color-primary: #242f40;
+
+  --color-secondary: #40738c;
+
+  --color-secondary-deep: #20414f;
+
+  --color-secondary-highlighted: #5794b2;
+
+  --color-accent: #5e9dbd;
+
+  --color-text: #faf9f6;
+
+  --color-subtext: #b8c4d0;
+
+  --background-image-primary-gradient: linear-gradient(
+    122deg,
+    #242f40 0%,
+    #20414f 100%
+  );
+
+  /* Fonts */
+
+  --font-heading: 'Clash Display', sans-serif;
+
+  --font-body: 'Satoshi', sans-serif;
+
+  /* Layout */
+
+  --spacing-section: 80px;
+
+  --container-width: 1440px;
+  --container-padding: 60px;
+
+  /* Navbar */
+
+  --navbar-height: 88px;
+}
+
+/* ==========================
+            Reset
+========================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-primary);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+@import './utilities.css';
+
+
+.card-label {
+  position: relative;
+  z-index: 2;
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: 12px;
+}
+
+.card-label::before,
+.card-label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 50vw;
+  height: 2px;
+  /* background: var(--color-secondary); */
+}
+/*  */
+.card-label::before {
+  right: 100%;
+}
+
+.card-label::after {
+  left: 100%;
+}
