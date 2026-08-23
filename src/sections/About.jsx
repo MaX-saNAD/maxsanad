@@ -28,14 +28,14 @@ const principles = [
 
 export default function About() {
   return (
-    <section id="about" className="section bg-primary">
+    <section id="about" className="section bg-primary relative z-10">
       <div className="container">
         {/* Main About Content */}
-        <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-20">
+        <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-20 ">
           {/* Portrait */}
-          <div className="relative mx-auto w-full max-w-[700px]">
+          <div className="relative mx-auto w-full max-w-[700px] ">
             {/* Image */}
-            <div className="relative overflow-hidden rounded-[14px] border-b-2 border-secondary">
+            <div className="relative overflow-hidden rounded-[14px] border-b-2 border-secondary ">
               <img
                 src={aboutImage}
                 alt="Max Sanad"
@@ -131,7 +131,7 @@ export default function About() {
         </div>
 
         {/* Principles */}
-        <div className="mt-24 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-2">
+        <div className="mt-24 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-2 max-w-[952px] sm:mx-auto">
           {principles.map(({ title, description, icon: Icon }) => (
             <div key={title} className="flex items-start gap-5">
               <Icon
@@ -152,6 +152,8 @@ export default function About() {
           ))}
         </div>
       </div>
+      <div className="static-background"></div>
+      <div className="gradient-background"></div>
     </section>
   )
 }

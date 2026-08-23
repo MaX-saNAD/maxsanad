@@ -2,7 +2,7 @@ export default function BridgeQuote() {
   return (
     <section className="bg-primary section">
       <div className="container">
-        <p className="heading text-4xl leading-normal  font-normal">
+        <p className="heading text-3xl sm:text-4xl leading-normal  font-normal">
           I Don't Design To Impress.
           <br />
           <span className="font-medium font-heading">

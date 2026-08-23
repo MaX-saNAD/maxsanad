@@ -8,33 +8,99 @@ export default function FeaturedWork() {
       <div className="container">
         {/* Section Header */}
         <header className="mb-17 text-center">
-          <h2 className="heading text-5xl font-medium md:text-[3.5rem]">
+          <h2
+            className="
+              heading
+              text-4xl
+              font-medium
+
+              sm:text-5xl
+              md:text-[3.5rem]
+            "
+          >
             Featured Work
           </h2>
 
-          <p className="paragraph mt-4 text-xl">
+          <p
+            className="
+              paragraph
+              mt-4
+              text-lg
+
+              sm:text-xl
+            "
+          >
             Every project starts with a problem
           </p>
         </header>
 
-        {/* Featured Project */}
         <article>
           {/* Project Title */}
-          <h3 className="font-heading text-3xl font-bold md:text-4xl">
+          <h3
+            className="
+              font-paragraph
+              text-2xl
+              font-semibold
+
+              sm:text-3xl
+              md:text-4xl
+            "
+          >
             GameINN website
           </h3>
 
           {/* Challenge & Process */}
-          <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2">
+          <div
+            className="
+              mt-10
+              grid
+              grid-cols-1
+              gap-6
+
+              md:mt-12
+              md:grid-cols-2
+              md:gap-7
+            "
+          >
             {/* Challenge */}
-            <fieldset className="rounded-[14px] border-2 border-secondary px-12 py-6 text-center">
+            <fieldset
+              className="
+                rounded-[14px]
+                border-2
+                border-secondary
+                px-5
+                py-6
+                text-center
+
+                sm:px-8
+                md:px-10
+                lg:px-12
+              "
+            >
               <legend className="mx-auto px-3">
-                <h4 className="font-paragraph whitespace-nowrap text-2xl font-semibold">
+                <h4
+                  className="
+                    font-paragraph
+                    text-xl
+                    font-semibold
+
+                    sm:text-2xl
+                  "
+                >
                   Challenge
                 </h4>
               </legend>
 
-              <p className="paragraph text-xl leading-[1.6]">
+              <p
+                className="
+                  paragraph
+                  text-base
+                  leading-[1.6]
+
+                  sm:text-lg
+                  md:text-xl
+                "
+              >
                 <strong className="text-text">GameINN Station</strong> is a real
                 gaming café in Port Said. Before this project, it didn’t exist
                 online. The brief wasn't "build a website" — it was{' '}
@@ -45,14 +111,44 @@ export default function FeaturedWork() {
             </fieldset>
 
             {/* Process */}
-            <fieldset className="rounded-[14px] border-2 border-secondary px-12 py-6 text-center">
+            <fieldset
+              className="
+                rounded-[14px]
+                border-2
+                border-secondary
+                px-5
+                py-6
+                text-center
+
+                sm:px-8
+                md:px-10
+                lg:px-12
+              "
+            >
               <legend className="mx-auto px-3">
-                <h4 className="font-paragraph whitespace-nowrap text-2xl font-semibold">
+                <h4
+                  className="
+                    font-paragraph
+                    text-xl
+                    font-semibold
+
+                    sm:text-2xl
+                  "
+                >
                   Process
                 </h4>
               </legend>
 
-              <p className="paragraph text-xl leading-[1.6]">
+              <p
+                className="
+                  paragraph
+                  text-base
+                  leading-[1.6]
+
+                  sm:text-lg
+                  md:text-xl
+                "
+              >
                 Built <strong className="text-text">from scratch</strong>, no
                 templates.
                 <br />
@@ -67,18 +163,53 @@ export default function FeaturedWork() {
           </div>
 
           {/* Project Preview */}
-          <div className="mx-auto mt-10 max-w-[1110px] overflow-hidden rounded-[14px] border-2 border-secondary-highlighted">
+          <div
+            className="
+              mx-auto
+              mt-8
+              overflow-hidden
+              rounded-[14px]
+              border-2
+              border-secondary-highlighted
+              max-w-[1110px]
+              sm:mt-10
+            "
+          >
             <div className="group bg-secondary-deep">
               <img
                 src={gameinnPreview}
                 alt="GameINN Station website preview"
-                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                className="
+                  aspect-video
+                  h-auto
+                  w-full
+                  object-cover
+                  transition-transform
+                  duration-500
+                  ease-out
+
+                  group-hover:scale-[1.02]
+                "
               />
             </div>
           </div>
 
           {/* Project Links */}
-          <div className="mt-9 flex justify-center gap-20">
+          <div
+            className="
+              mt-8
+              flex
+              flex-col
+              items-center
+              justify-center
+              gap-5
+
+              sm:flex-row
+              sm:gap-10
+              md:mt-9
+              md:gap-20
+            "
+          >
             {/* Live Demo */}
             <a
               href="https://gameinn.pages.dev"
@@ -87,18 +218,22 @@ export default function FeaturedWork() {
               className="
                 group
                 inline-flex
+                w-fit
                 items-center
                 gap-2
                 rounded-[15px]
                 bg-secondary-highlighted
                 px-6
                 py-3
-                text-xl
+                text-lg
                 font-bold
                 text-text
                 transition-transform
                 duration-300
+
                 hover:-translate-y-0.5
+
+                sm:text-xl
               "
             >
               <img
@@ -107,17 +242,11 @@ export default function FeaturedWork() {
                 aria-hidden="true"
                 width="24"
                 height="24"
-                className="
-                  transition-transform
-                  duration-300
-                  group-hover:translate-x-0.5
-                  group-hover:-translate-y-0.5
-                "
               />
               Live Demo
             </a>
 
-            {/* GitHub */}
+            {/* Github */}
             <a
               href="https://github.com/max-sanad"
               target="_blank"
@@ -125,6 +254,7 @@ export default function FeaturedWork() {
               className="
                 group
                 inline-flex
+                w-fit
                 items-center
                 gap-3
                 rounded-[15px]
@@ -132,14 +262,16 @@ export default function FeaturedWork() {
                 border-text
                 px-8
                 py-3
-                text-xl
-                font-normal
+                text-lg
                 text-text
                 transition-all
                 duration-300
+
                 hover:-translate-y-0.5
                 hover:bg-subtext
                 hover:text-primary
+
+                sm:text-xl
               "
             >
               <img
@@ -154,14 +286,47 @@ export default function FeaturedWork() {
           </div>
 
           {/* Outcome */}
-          <fieldset className="mx-auto mt-16 max-w-[970px] rounded-[14px] border-2 border-secondary px-12 py-6 text-center">
+          <fieldset
+            className="
+              mx-auto
+              mt-12
+              max-w-[970px]
+              rounded-[14px]
+              border-2
+              border-secondary
+              px-5
+              py-6
+              text-center
+
+              sm:px-8
+              md:mt-16
+              lg:px-12
+            "
+          >
             <legend className="mx-auto px-3">
-              <h4 className="font-paragraph whitespace-nowrap text-2xl font-semibold">
+              <h4
+                className="
+                  font-paragraph
+                  text-xl
+                  font-semibold
+
+                  sm:text-2xl
+                "
+              >
                 Outcome
               </h4>
             </legend>
 
-            <p className="paragraph text-xl leading-[1.6]">
+            <p
+              className="
+                paragraph
+                text-base
+                leading-[1.6]
+
+                sm:text-lg
+                md:text-xl
+              "
+            >
               GameINN went from having no online presence to{' '}
               <strong className="text-text">
                 having a website that actually represents the business.
