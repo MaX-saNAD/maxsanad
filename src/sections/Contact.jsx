@@ -1,5 +1,6 @@
 import { FaGithub, FaLinkedinIn, FaInstagram } from 'react-icons/fa'
 import { FiMail, FiSend } from 'react-icons/fi'
+import { Link } from 'react-router'
 
 const socialLinks = [
   {
@@ -135,8 +136,8 @@ export default function Contact() {
             sm:gap-12
           "
         >
-          <a
-            href="mailto:maxxsanad@gmail.com"
+          <Link
+            to="/links"
             className="
               group
               inline-flex
@@ -166,7 +167,7 @@ export default function Contact() {
             />
 
             <span>Contact me</span>
-          </a>
+          </Link>
 
           <p
             className="
