@@ -1,26 +1,13 @@
-import BridgeQuote from './sections/BridgeQuote'
-import FeaturedWork from './sections/FeaturedWork'
-import TheProcess from './sections/TheProcess'
-import Hero from './sections/Hero'
-import MyToolkit from './sections/MyToolkit'
-import About from './sections/About'
-import Contact from './sections/Contact'
-import BridgeFooterQuote from './sections/BridgeFooterQuote'
-import Footer from './sections/Footer'
+import { Route, Routes } from 'react-router'
+import Home from './pages/Home'
+import Services from './pages/services'
 
 function App() {
   return (
-    <>
-      <Hero />
-      <BridgeQuote />
-      <FeaturedWork />
-      <TheProcess />
-      <MyToolkit />
-      <About />
-      <Contact />
-      <BridgeFooterQuote />
-      <Footer />
-    </>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/services" element={<Services />} />
+    </Routes>
   )
 }
 

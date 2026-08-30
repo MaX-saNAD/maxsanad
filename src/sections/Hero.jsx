@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import Navbar from '../components/layout/Navbar.jsx'
 
 function Hero() {
@@ -63,8 +64,8 @@ function Hero() {
                 </span>
               </p>
 
-              <a
-                href="#projects"
+              <Link
+                to="/services"
                 className="
                   group
                   mt-9
@@ -102,8 +103,8 @@ function Hero() {
                 >
                   →
                 </span>
-                View projects
-              </a>
+                View services
+              </Link>
             </div>
 
             {/* Role */}
