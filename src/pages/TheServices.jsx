@@ -1,5 +1,4 @@
 import { FiArrowUpRight } from 'react-icons/fi'
-import { Link } from 'react-router'
 import { HashLink } from 'react-router-hash-link'
 
 const services = [
