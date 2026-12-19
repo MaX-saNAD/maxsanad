@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes } from 'react-router'
 import Home from './pages/Home'
 import ScrollToTop from './components/ui/ScrollToTop.jsx'
@@ -8,6 +8,13 @@ const Services = lazy(() => import('./pages/TheServices.jsx'))
 const LinkTree = lazy(() => import('./pages/LinkTree.jsx'))
 
 function App() {
+  // React has attached to the pre-rendered HTML: reveal the animated parts.
+  useEffect(() => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.documentElement.classList.add('hydrated')),
+    )
+  }, [])
+
   return (
     <>
       <ScrollToTop />

@@ -1,0 +1,273 @@
+From de4dbbc0c29b024a9e6ced4fed5b61dc5d0ec2aa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 18:29:05 +0200
+Subject: [PATCH] Pre-render all routes at build time (SSR + hydrate)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Ljp1ZfPVqUk9Hg8HGRCNd2
+---
+ .gitignore            |  1 +
+ eslint.config.js      |  2 +-
+ index.html            | 10 ++++++++
+ package.json          |  2 +-
+ scripts/prerender.mjs | 59 +++++++++++++++++++++++++++++++++++++++++++
+ src/App.jsx           |  9 ++++++-
+ src/entry-server.jsx  | 24 ++++++++++++++++++
+ src/main.jsx          | 28 ++++++++++++++++++--
+ src/styles/global.css | 18 ++++++++++++-
+ 9 files changed, 147 insertions(+), 6 deletions(-)
+ create mode 100644 scripts/prerender.mjs
+ create mode 100644 src/entry-server.jsx
+
+diff --git a/.gitignore b/.gitignore
+index a547bf3..a283866 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -10,6 +10,7 @@ lerna-debug.log*
+ node_modules
+ dist
+ dist-ssr
++dist-server
+ *.local
+ 
+ # Editor directories and files
+diff --git a/eslint.config.js b/eslint.config.js
+index ea36dd3..ea02d81 100644
+--- a/eslint.config.js
++++ b/eslint.config.js
+@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
+ import { defineConfig, globalIgnores } from 'eslint/config'
+ 
+ export default defineConfig([
+-  globalIgnores(['dist']),
++  globalIgnores(['dist', 'dist-server']),
+   {
+     files: ['**/*.{js,jsx}'],
+     extends: [
+diff --git a/index.html b/index.html
+index 6a781b7..560faf8 100644
+--- a/index.html
++++ b/index.html
+@@ -32,6 +32,16 @@
+     <meta property="og:type" content="website" />
+ 
+     <meta property="og:image" content="/preview.png" />
++
++    <!-- Pre-rendered content stays hidden (only the animated bits) until React
++         has attached to it, so there is no flash before the intro animation.
++         The timeout is a safety net: if JS fails, show everything anyway. -->
++    <script>
++      document.documentElement.classList.add('js')
++      setTimeout(function () {
++        document.documentElement.classList.add('hydrated')
++      }, 4000)
++    </script>
+   </head>
+   <body>
+     <div id="root"></div>
+diff --git a/package.json b/package.json
+index da7f817..b4b7c37 100644
+--- a/package.json
++++ b/package.json
+@@ -5,7 +5,7 @@
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+-    "build": "vite build",
++    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-server && node scripts/prerender.mjs",
+     "lint": "eslint .",
+     "preview": "vite preview"
+   },
+diff --git a/scripts/prerender.mjs b/scripts/prerender.mjs
+new file mode 100644
+index 0000000..36af978
+--- /dev/null
++++ b/scripts/prerender.mjs
+@@ -0,0 +1,59 @@
++// Build step 3 of 3 (see "build" in package.json).
++//
++//   1. vite build                       -> dist/            (the browser app)
++//   2. vite build --ssr entry-server    -> dist-server/     (same app, for Node)
++//   3. this script                      -> dist/**/index.html with real content
++//
++// For every route we run the React app in Node, grab the HTML it produces,
++// and paste it into the empty <div id="root"> of dist/index.html.
++import { readFile, writeFile, mkdir } from 'node:fs/promises'
++import { dirname, join } from 'node:path'
++import { fileURLToPath, pathToFileURL } from 'node:url'
++
++const root = join(dirname(fileURLToPath(import.meta.url)), '..')
++const { render } = await import(pathToFileURL(join(root, 'dist-server/entry-server.js')))
++const template = await readFile(join(root, 'dist/index.html'), 'utf8')
++
++// Each page gets its own <title> and description (good for Google).
++const routes = [
++  {
++    url: '/',
++    file: 'index.html',
++    title: 'Max Sanad | Web Developer & Designer',
++    description:
++      'Max Sanad is a web developer and designer building fast, modern websites with React, Tailwind and Node.js.',
++  },
++  {
++    url: '/services',
++    file: 'services/index.html',
++    title: 'Services | Max Sanad',
++    description: 'Web design and development services by Max Sanad: websites, web apps and full builds.',
++  },
++  {
++    url: '/links',
++    file: 'links/index.html',
++    title: 'Links | Max Sanad',
++    description: 'All the places to find Max Sanad online.',
++  },
++]
++
++const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
++
++for (const r of routes) {
++  const appHtml = await render(r.url)
++
++  const page = template
++    .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`)
++    .replace(/<title>.*?<\/title>/, `<title>${r.title}</title>`)
++    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/s, `$1${attr(r.description)}$2`)
++    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${attr(r.title)}$2`)
++
++  if (!page.includes(`<div id="root">${appHtml.slice(0, 20)}`)) {
++    throw new Error(`Pre-render failed for ${r.url}: root div was not found in the template`)
++  }
++
++  const out = join(root, 'dist', r.file)
++  await mkdir(dirname(out), { recursive: true })
++  await writeFile(out, page)
++  console.log(`prerendered ${r.url.padEnd(10)} -> dist/${r.file} (${(appHtml.length / 1024).toFixed(1)} KB of HTML)`)
++}
+diff --git a/src/App.jsx b/src/App.jsx
+index 31ccad9..6fc0062 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1,4 +1,4 @@
+-import { lazy, Suspense } from 'react'
++import { lazy, Suspense, useEffect } from 'react'
+ import { Route, Routes } from 'react-router'
+ import Home from './pages/Home'
+ import ScrollToTop from './components/ui/ScrollToTop.jsx'
+@@ -8,6 +8,13 @@ const Services = lazy(() => import('./pages/TheServices.jsx'))
+ const LinkTree = lazy(() => import('./pages/LinkTree.jsx'))
+ 
+ function App() {
++  // React has attached to the pre-rendered HTML: reveal the animated parts.
++  useEffect(() => {
++    requestAnimationFrame(() =>
++      requestAnimationFrame(() => document.documentElement.classList.add('hydrated')),
++    )
++  }, [])
++
+   return (
+     <>
+       <ScrollToTop />
+diff --git a/src/entry-server.jsx b/src/entry-server.jsx
+new file mode 100644
+index 0000000..7675de5
+--- /dev/null
++++ b/src/entry-server.jsx
+@@ -0,0 +1,24 @@
++import { prerender } from 'react-dom/static'
++import { StaticRouter } from 'react-router'
++import App from './App.jsx'
++
++// Runs in Node at build time (never in the browser).
++// Renders the app for one URL and returns the HTML as a string.
++export async function render(url) {
++  const { prelude } = await prerender(
++    <StaticRouter location={url}>
++      <App />
++    </StaticRouter>,
++  )
++
++  // `prelude` is a stream; collect it into one string.
++  const reader = prelude.getReader()
++  const decoder = new TextDecoder()
++  let html = ''
++  for (;;) {
++    const { done, value } = await reader.read()
++    if (done) break
++    html += decoder.decode(value, { stream: true })
++  }
++  return html + decoder.decode()
++}
+diff --git a/src/main.jsx b/src/main.jsx
+index c7eaaae..eb20f94 100644
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -1,13 +1,37 @@
+ import { StrictMode } from 'react'
+-import { createRoot } from 'react-dom/client'
++import { createRoot, hydrateRoot } from 'react-dom/client'
+ import './styles/global.css'
+ import App from './App.jsx'
+ import { BrowserRouter } from 'react-router'
+ 
+-createRoot(document.getElementById('root')).render(
++const container = document.getElementById('root')
++
++const app = (
+   <BrowserRouter>
+     <StrictMode>
+       <App />
+     </StrictMode>
+   </BrowserRouter>
+ )
++
++// Lazy pages must be downloaded BEFORE hydration, otherwise React would
++// have to throw away the pre-rendered HTML for that page and start over.
++const lazyPages = {
++  '/services': () => import('./pages/TheServices.jsx'),
++  '/links': () => import('./pages/LinkTree.jsx'),
++}
++const path = window.location.pathname.replace(/\/$/, '') || '/'
++
++async function start() {
++  await lazyPages[path]?.()
++
++  if (container.hasChildNodes()) {
++    // Production: the HTML was pre-rendered. Attach React to it.
++    hydrateRoot(container, app)
++  } else {
++    // `npm run dev`: nothing pre-rendered, so build the page in the browser.
++    createRoot(container).render(app)
++  }
++}
++
++start()
+diff --git a/src/styles/global.css b/src/styles/global.css
+index e9a2dcc..27f89e6 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -170,4 +170,20 @@ textarea {
+   }
+ }
+ 
+-@import './utilities.css';
+\ No newline at end of file
++@import './utilities.css';
++/* Pre-render: hide only what GSAP will animate in, until React has hydrated. */
++@media (prefers-reduced-motion: no-preference) {
++  html.js:not(.hydrated)
++    :is(
++      [data-reveal],
++      [data-split],
++      [data-process='step'],
++      [data-hero='title'],
++      [data-hero='sub'],
++      [data-hero='cta'],
++      [data-hero='role-text'],
++      header
++    ) {
++    visibility: hidden;
++  }
++}
+-- 
+2.43.0
+
