@@ -40,6 +40,9 @@
 
   --color-subtext: #b8c4d0;
 
+  /* Soft mint: a green that sits with the blue palette (hero terminal role) */
+  --color-terminal: #6fd9ae;
+
   --background-image-primary-gradient: linear-gradient(
     122deg,
     #242f40 0%,
@@ -51,6 +54,10 @@
   --font-heading: 'Clash Display', sans-serif;
 
   --font-body: 'Satoshi', sans-serif;
+
+  --font-pixel: 'Press Start 2P', monospace;
+
+  --font-fancy: 'Playfair Display', Georgia, serif;
 
   /* Layout */
 
@@ -76,6 +83,12 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -104,6 +117,57 @@ button,
 input,
 textarea {
   font: inherit;
+}
+
+/* ==========================
+   Hero rotating role
+========================== */
+
+.role-ch {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* "Web Designer": fancy italic serif with one continuous rainbow across the
+   word. Each letter paints a slice of the same gradient (size/position are
+   set from JS), and padding/negative margin keep italic overhangs from being
+   clipped without changing the layout. */
+.role-design .role-ch[data-styled] {
+  font-family: var(--font-fancy);
+  font-style: italic;
+  font-weight: 900;
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    hsl(350 95% 68%),
+    hsl(28 100% 64%),
+    hsl(52 100% 62%),
+    hsl(135 75% 60%),
+    hsl(185 90% 60%),
+    hsl(225 95% 70%),
+    hsl(280 90% 70%),
+    hsl(350 95% 68%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding: 0.2em 0.14em;
+  margin: -0.2em -0.14em;
+}
+
+.role-caret {
+  animation: role-blink 1.05s steps(1) infinite;
+}
+
+@keyframes role-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-caret {
+    animation: none;
+  }
 }
 
 @import './utilities.css';

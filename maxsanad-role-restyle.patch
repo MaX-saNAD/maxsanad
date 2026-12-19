@@ -1,0 +1,374 @@
+From 5c17b25e2d072832e1758e5359a190b828158fbb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 06:26:14 +0200
+Subject: [PATCH] Restyle rotating hero role: pixel terminal, fancy rainbow,
+ 1.25x faster
+
+- "Software Engineer" in Press Start 2P with a soft mint green that sits
+  with the blue palette, cursor now follows the typing
+- "Web Designer" in Playfair Display italic with one continuous rainbow
+  flowing across the whole word (per-letter slices of a shared gradient)
+- Transitions play 1.25x faster
+- Fonts self-hosted via @fontsource (12 KB + 23 KB), no external requests
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Ljp1ZfPVqUk9Hg8HGRCNd2
+---
+ package-lock.json                  |  20 +++++
+ package.json                       |   2 +
+ src/components/ui/RotatingRole.jsx | 125 +++++++++++++++++++++--------
+ src/styles/global.css              |  32 +++++++-
+ 4 files changed, 143 insertions(+), 36 deletions(-)
+
+diff --git a/package-lock.json b/package-lock.json
+index eee21fe..c8ab4e9 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,6 +8,8 @@
+       "name": "maxsanad",
+       "version": "1.0.0",
+       "dependencies": {
++        "@fontsource/playfair-display": "^5.3.1",
++        "@fontsource/press-start-2p": "^5.3.1",
+         "@gsap/react": "^2.1.2",
+         "@tailwindcss/vite": "^4.3.3",
+         "gsap": "^3.15.1",
+@@ -398,6 +400,24 @@
+         "node": "^20.19.0 || ^22.13.0 || >=24"
+       }
+     },
++    "node_modules/@fontsource/playfair-display": {
++      "version": "5.3.1",
++      "resolved": "https://registry.npmjs.org/@fontsource/playfair-display/-/playfair-display-5.3.1.tgz",
++      "integrity": "sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==",
++      "license": "OFL-1.1",
++      "funding": {
++        "url": "https://github.com/sponsors/ayuhito"
++      }
++    },
++    "node_modules/@fontsource/press-start-2p": {
++      "version": "5.3.1",
++      "resolved": "https://registry.npmjs.org/@fontsource/press-start-2p/-/press-start-2p-5.3.1.tgz",
++      "integrity": "sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA==",
++      "license": "OFL-1.1",
++      "funding": {
++        "url": "https://github.com/sponsors/ayuhito"
++      }
++    },
+     "node_modules/@gsap/react": {
+       "version": "2.1.2",
+       "resolved": "https://registry.npmjs.org/@gsap/react/-/react-2.1.2.tgz",
+diff --git a/package.json b/package.json
+index 243b165..da7f817 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,8 @@
+     "preview": "vite preview"
+   },
+   "dependencies": {
++    "@fontsource/playfair-display": "^5.3.1",
++    "@fontsource/press-start-2p": "^5.3.1",
+     "@gsap/react": "^2.1.2",
+     "@tailwindcss/vite": "^4.3.3",
+     "gsap": "^3.15.1",
+diff --git a/src/components/ui/RotatingRole.jsx b/src/components/ui/RotatingRole.jsx
+index 61332ed..8885987 100644
+--- a/src/components/ui/RotatingRole.jsx
++++ b/src/components/ui/RotatingRole.jsx
+@@ -1,15 +1,17 @@
+ import { useRef } from 'react'
++import '@fontsource/press-start-2p/latin-400.css'
++import '@fontsource/playfair-display/latin-600-italic.css'
+ import { gsap, ScrollTrigger, useGSAP, MEDIA } from '../../lib/motion'
+ 
+ /**
+  * Hero role line that keeps changing:
+  *
+- *   Web Developer  ->  Web Designer  ->  Software Developer  ->  (repeat)
++ *   Web Developer  ->  Web Designer  ->  Software Engineer  ->  (repeat)
+  *
+  * Each phrase has its own look:
+  *   Web Developer      casual body font, white
+- *   Web Designer       display font, every letter its own colour, wavy
+- *   Software Developer monospace, terminal green, blinking block cursor
++ *   Web Designer       fancy italic serif, one flowing rainbow across the word
++ *   Software Engineer  pixel font, soft terminal green, blinking block cursor
+  *
+  * Five transition styles are used across the loop:
+  *   morph       "Developer" turns into "Designer" letter by letter
+@@ -18,23 +20,16 @@ import { gsap, ScrollTrigger, useGSAP, MEDIA } from '../../lib/motion'
+  *   glitch      jitter + flicker + scrambled characters
+  *   pop         letters shrink out / spring in from the centre
+  *
+- * Only transform / opacity animate. The loop pauses when the hero is
+- * off-screen, and with reduced motion the static "Web Developer" shows.
++ * Only transform / opacity (and the rainbow's background slide) animate. The loop pauses when the
++ * hero is off-screen, and with reduced motion the static "Web Developer" shows.
+  */
+ 
+-const colorAt = (i, n = 12) =>
+-  `hsl(${(340 + (i / (n - 1)) * 290) % 360} 92% 66%)`
++// Transitions run this much faster than their authored timing.
++const SPEED = 1.25
+ 
+-function Chars({ text, className = '', colorFrom }) {
++function Chars({ text, className = '' }) {
+   return [...text].map((ch, i) => (
+-    <span
+-      key={i}
+-      data-ch
+-      className={`role-ch ${className}`}
+-      style={
+-        colorFrom === undefined ? undefined : { '--c': colorAt(colorFrom + i) }
+-      }
+-    >
++    <span key={i} data-ch className={`role-ch ${className}`}>
+       {ch}
+     </span>
+   ))
+@@ -46,7 +41,7 @@ function Caret({ block = false }) {
+       data-caret
+       aria-hidden="true"
+       className={`role-caret ml-[0.12em] hidden bg-current align-[-0.08em] ${
+-        block ? 'h-[0.9em] w-[0.5em]' : 'h-[0.9em] w-[0.07em]'
++        block ? 'h-[0.95em] w-[0.75em]' : 'h-[0.9em] w-[0.07em]'
+       }`}
+     />
+   )
+@@ -106,6 +101,35 @@ export default function RotatingRole() {
+           }),
+         )
+ 
++        // --- One continuous rainbow across "Web Designer" --------------
++        // A hidden copy of the final phrase tells us where each letter sits,
++        // so every letter can paint its own slice of the same gradient.
++        const ghost = el.querySelector('[data-ghost]')
++        const ghostChars = gsap.utils.toArray(ghost.querySelectorAll('[data-gch]'))
++        // `flow` slides the rainbow along the word (0 -> 1 = one full loop).
++        const flow = { v: 0 }
++        let base = []
++        let gw = 1
++        const paint = () =>
++          designChars.forEach((c, i) => {
++            c.style.backgroundPosition = `${base[i] + flow.v * gw}px 0`
++          })
++        const measure = () => {
++          gw = ghost.offsetWidth
++          base = ghostChars.map((g) => -g.offsetLeft)
++          designChars.forEach((c) => {
++            c.style.backgroundSize = `${gw}px 100%`
++          })
++          paint()
++        }
++        let alive = true
++        measure()
++        Promise.all([
++          document.fonts.load('italic 600 1em "Playfair Display"'),
++          document.fonts.load('1em "Press Start 2P"'),
++        ]).then(() => alive && measure())
++        ScrollTrigger.addEventListener('refresh', measure)
++
+         // Start state: "Web Developer" visible, the others hidden.
+         gsap.set([L.design, L.sw], { autoAlpha: 0 })
+         gsap.set(caretOf(L.sw), { display: 'inline-block' })
+@@ -137,12 +161,14 @@ export default function RotatingRole() {
+ 
+         const FORMS = {
+           // "Developer" -> "Designer": shared letters stay, the middle swaps,
+-          // then a wave flips every letter into the colourful display style.
++          // then a wave flips every letter into the fancy rainbow style.
+           morph() {
+             const t = gsap.timeline()
+-            t.call(() =>
+-              designChars.forEach((c) => c.removeAttribute('data-styled')),
+-            )
++            t.call(() => {
++              designChars.forEach((c) => c.removeAttribute('data-styled'))
++              flow.v = 0
++              paint()
++            })
+             t.set(outWrap, { display: 'inline' })
+             t.set(inWrap, { display: 'none' })
+             t.set([...outChars, ...designChars], RESET)
+@@ -206,7 +232,13 @@ export default function RotatingRole() {
+             t.set(ci, { opacity: 0 })
+             t.set(inn, { autoAlpha: 1 })
+             t.set(caret, { display: 'inline-block' })
+-            t.to(ci, { opacity: 1, duration: 0.01, stagger: 0.055 })
++            // The cursor follows the typing, right behind the last typed letter.
++            t.call(() => ci[0].before(caret))
++            t.addLabel('type')
++            ci.forEach((c, i) =>
++              t.call(() => c.after(caret), null, `type+=${i * 0.055}`),
++            )
++            t.to(ci, { opacity: 1, duration: 0.01, stagger: 0.055 }, 'type')
+             if (inn !== L.sw) t.set(caret, { display: 'none' }, '+=0.35')
+             return t
+           },
+@@ -288,11 +320,14 @@ export default function RotatingRole() {
+           },
+         }
+ 
++        // Length of the wave on "Web Designer" while it is on screen.
++        const BOB = 0.5 * 4 + 0.06 * (designChars.length - 1)
++
+         const master = gsap.timeline({ repeat: -1, delay: 2.6 })
+         SEQUENCE.forEach(([from, to, form]) => {
+-          master.add(FORMS[form](L[from], L[to]))
++          master.add(FORMS[form](L[from], L[to]).timeScale(SPEED))
+           if (to === 'design') {
+-            // The colourful phrase gets a gentle wave while it is on screen.
++            // The fancy phrase gets a gentle wave while the rainbow flows.
+             master.to(designChars, {
+               y: -5,
+               duration: 0.5,
+@@ -301,6 +336,12 @@ export default function RotatingRole() {
+               repeat: 3,
+               yoyo: true,
+             })
++            master.fromTo(
++              flow,
++              { v: 0 },
++              { v: 1, duration: BOB, ease: 'none', onUpdate: paint },
++              '<',
++            )
+           } else {
+             master.to({}, { duration: 2.4 })
+           }
+@@ -315,6 +356,10 @@ export default function RotatingRole() {
+         })
+ 
+         return () => {
++          alive = false
++          ScrollTrigger.removeEventListener('refresh', measure)
++          // Put each cursor back at the end of its phrase.
++          Object.values(L).forEach((l) => l.append(caretOf(l)))
+           Object.values(L).forEach((l) =>
+             allChars(l).forEach((c) => (c.textContent = c.dataset.o)),
+           )
+@@ -333,7 +378,7 @@ export default function RotatingRole() {
+       className="relative h-[1.1em] text-2xl leading-none sm:text-3xl md:text-4xl lg:text-5xl"
+     >
+       <span className="sr-only">
+-        Web Developer, Web Designer and Software Developer
++        Web Developer, Web Designer and Software Engineer
+       </span>
+ 
+       {/* 1. Web Developer: casual, white (the original look) */}
+@@ -346,32 +391,46 @@ export default function RotatingRole() {
+         <Caret />
+       </span>
+ 
+-      {/* 2. Web Designer: lively display font, every letter its own colour.
++      {/* 2. Web Designer: fancy italic serif + flowing rainbow.
+           Starts as "Web Developer" so it can morph into "Web Designer". */}
+       <span
+         data-role="design"
+         aria-hidden="true"
+         className="role-design invisible absolute bottom-0 right-0 whitespace-nowrap font-body font-black leading-none text-text"
+       >
+-        <Chars text="Web De" colorFrom={0} />
++        <Chars text="Web De" />
+         <span data-morph="out">
+           <Chars text="velop" />
+         </span>
+         <span data-morph="in" className="hidden">
+-          <Chars text="sign" colorFrom={6} />
++          <Chars text="sign" />
+         </span>
+-        <Chars text="er" colorFrom={10} />
++        <Chars text="er" />
+         <Caret />
+       </span>
+ 
+-      {/* 3. Software Developer: terminal look, monospace, green */}
++      {/* Hidden copy of the final "Web Designer", used only to measure where
++          each letter sits so the rainbow lines up across them. */}
++      <span
++        data-ghost
++        aria-hidden="true"
++        className="role-design pointer-events-none invisible absolute bottom-0 right-0 whitespace-nowrap font-body font-black leading-none"
++      >
++        {[...'Web Designer'].map((c, i) => (
++          <span key={i} data-gch data-styled="" className="role-ch">
++            {c}
++          </span>
++        ))}
++      </span>
++
++      {/* 3. Software Engineer: pixel font, soft terminal green */}
+       <span
+         data-role="sw"
+         aria-hidden="true"
+-        className="invisible absolute bottom-0 right-0 whitespace-nowrap font-mono text-[0.78em] font-bold leading-none text-emerald-400 [text-shadow:0_0_16px_rgba(52,211,153,0.45)]"
++        className="invisible absolute bottom-[0.06em] right-0 whitespace-nowrap font-pixel text-[0.5em] leading-none sm:text-[0.4em] text-terminal [text-shadow:0_0_14px_rgba(111,217,174,0.45)]"
+       >
+-        <Chars text="$ " className="text-emerald-400/55" />
+-        <Chars text="Software Developer" />
++        <Chars text="$ " className="text-terminal/55" />
++        <Chars text="SOFTWARE ENGINEER" />
+         <Caret block />
+       </span>
+     </h2>
+diff --git a/src/styles/global.css b/src/styles/global.css
+index 66e134c..6550124 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -40,6 +40,9 @@
+ 
+   --color-subtext: #b8c4d0;
+ 
++  /* Soft mint: a green that sits with the blue palette (hero terminal role) */
++  --color-terminal: #6fd9ae;
++
+   --background-image-primary-gradient: linear-gradient(
+     122deg,
+     #242f40 0%,
+@@ -52,6 +55,10 @@
+ 
+   --font-body: 'Satoshi', sans-serif;
+ 
++  --font-pixel: 'Press Start 2P', monospace;
++
++  --font-fancy: 'Playfair Display', Georgia, serif;
++
+   /* Layout */
+ 
+   --spacing-section: 80px;
+@@ -121,11 +128,30 @@ textarea {
+   white-space: pre;
+ }
+ 
+-/* "Web Designer": display font + per-letter colour once a letter is styled */
++/* "Web Designer": fancy italic serif with one continuous rainbow across the
++   word. Each letter paints a slice of the same gradient (size/position are
++   set from JS), and padding/negative margin keep italic overhangs from being
++   clipped without changing the layout. */
+ .role-design .role-ch[data-styled] {
+-  font-family: var(--font-heading);
++  font-family: var(--font-fancy);
++  font-style: italic;
+   font-weight: 600;
+-  color: var(--c);
++  color: transparent;
++  background-image: linear-gradient(
++    90deg,
++    hsl(350 95% 68%),
++    hsl(28 100% 64%),
++    hsl(52 100% 62%),
++    hsl(135 75% 60%),
++    hsl(185 90% 60%),
++    hsl(225 95% 70%),
++    hsl(280 90% 70%),
++    hsl(350 95% 68%)
++  );
++  -webkit-background-clip: text;
++  background-clip: text;
++  padding: 0.2em 0.14em;
++  margin: -0.2em -0.14em;
+ }
+ 
+ .role-caret {
+-- 
+2.43.0
+

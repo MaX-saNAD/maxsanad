@@ -1,3 +1,5 @@
+import NavItem from './NavItem'
+
 const links = [
   {
     label: 'My Work',
@@ -17,12 +19,15 @@ const links = [
   },
 ]
 
+const desktopLinkClass =
+  'font-heading text-xl font-medium transition-all duration-300 hover:scale-102 hover:text-accent'
+
 function NavLinks({ mobile = false, onNavigate }) {
   if (mobile) {
     return (
       <div className="flex flex-col p-6">
         {links.map((link) => (
-          <a
+          <NavItem
             key={link.label}
             href={link.href}
             onClick={onNavigate}
@@ -40,41 +45,25 @@ function NavLinks({ mobile = false, onNavigate }) {
             "
           >
             {link.label}
-          </a>
+          </NavItem>
         ))}
       </div>
     )
   }
 
   return (
-    <div
-      className="
-        
-w-full
-         mx-auto
-      "
-    >
-      <div
-        className="flex items-center justify-center  gap-20 lg:gap-40"
-      >
+    <div className="w-full mx-auto">
+      <div className="flex items-center justify-center  gap-20 lg:gap-40">
         {links.slice(0, 2).map((link) => (
-          <a
+          <NavItem
             key={link.label}
             href={link.href}
-            className="
-              font-heading
-              text-xl
-              font-medium
-              transition-all
-              duration-300
-              hover:scale-102
-              hover:text-accent
-            "
+            className={desktopLinkClass}
           >
             {link.label}
-          </a>
+          </NavItem>
         ))}
-        <a
+        <NavItem
           href="#hero"
           className="
           font-heading
@@ -86,23 +75,15 @@ w-full
         "
         >
           XS
-        </a>
+        </NavItem>
         {links.slice(2).map((link) => (
-          <a
+          <NavItem
             key={link.label}
             href={link.href}
-            className="
-              font-heading
-              text-xl
-              font-medium
-              transition-all
-              duration-300
-              hover:scale-102
-              hover:text-accent
-            "
+            className={desktopLinkClass}
           >
             {link.label}
-          </a>
+          </NavItem>
         ))}
       </div>
 

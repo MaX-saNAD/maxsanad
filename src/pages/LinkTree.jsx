@@ -1,4 +1,7 @@
+import { useRef } from 'react'
 import { FaLinkedinIn, FaInstagram, FaGithub } from 'react-icons/fa'
+import { useReveal } from '../lib/motion'
+import Navbar from '../components/layout/Navbar'
 
 import { SiUpwork } from 'react-icons/si'
 
@@ -42,13 +45,19 @@ const links = [
 ]
 
 function LinkTree() {
+  const root = useRef(null)
+  useReveal(root)
+
   return (
     <main
+      ref={root}
       className="
         min-h-screen
         bg-[linear-gradient(122deg,#0D1219_0%,#242F40_100%)]
       "
     >
+      <Navbar />
+
       <div
         className="
           container
@@ -56,8 +65,11 @@ function LinkTree() {
           min-h-screen
           items-center
           justify-center
-          py-16
-          sm:py-20
+          pb-16
+          pt-28
+
+          sm:pb-20
+          sm:pt-32
         "
       >
         <div className="w-full max-w-[620px]">
@@ -65,6 +77,7 @@ function LinkTree() {
           <header className="text-center">
             <a
               href="/"
+              data-reveal="scale"
               className="
                 inline-block
                 font-heading
@@ -81,6 +94,7 @@ function LinkTree() {
             </a>
 
             <h1
+              data-reveal
               className="
                 mt-8
                 font-heading
@@ -95,6 +109,7 @@ function LinkTree() {
             </h1>
 
             <p
+              data-reveal
               className="
                 paragraph
                 mx-auto
@@ -128,8 +143,8 @@ function LinkTree() {
               const Icon = link.icon
 
               return (
+                <div key={link.name} data-reveal>
                 <a
-                  key={link.name}
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -224,12 +239,13 @@ function LinkTree() {
                     ↗
                   </span>
                 </a>
+                </div>
               )
             })}
           </nav>
 
           {/* Footer */}
-          <footer className="mt-10 text-center sm:mt-12">
+          <footer data-reveal="fade" className="mt-10 text-center sm:mt-12">
             <p className="paragraph text-sm">© 2026 Max Sanad</p>
           </footer>
         </div>

@@ -1,3 +1,8 @@
+import { useRef } from 'react'
+import { gsap, useGSAP, MEDIA } from '../lib/motion'
+
+const CLEAR = 'opacity,transform,translate,scale'
+
 const processSteps = [
   {
     title: 'Understanding',
@@ -31,11 +36,80 @@ const processSteps = [
 ]
 
 export default function TheProcess() {
+  const root = useRef(null)
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      mm.add({ motion: MEDIA.motion, wide: MEDIA.wide }, (ctx) => {
+        const { motion, wide } = ctx.conditions
+        if (!motion) return
+
+        const q = gsap.utils.selector(root)
+        const [timeline] = q('[data-process="timeline"]')
+        const [track] = q('[data-process="track"]')
+        const [fill] = q('[data-process="fill"]')
+
+        // Dim the track; the bright fill then "draws" down it as you scroll.
+        gsap.set(track, {
+          backgroundColor:
+            'color-mix(in srgb, var(--color-secondary-highlighted) 22%, transparent)',
+        })
+        gsap.fromTo(
+          fill,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: timeline,
+              start: 'top 65%',
+              end: 'bottom 65%',
+              scrub: true,
+            },
+          },
+        )
+
+        // Each step: dot pops, text slides in from the outer edge.
+        q('[data-process="step"]').forEach((step, i) => {
+          const dot = step.querySelector('[data-process="dot"]')
+          const content = step.querySelector('[data-process="content"]')
+          const side = wide ? (i % 2 === 0 ? -1 : 1) : -1
+
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: step, start: 'top 78%', once: true },
+            })
+            .from(dot, {
+              scale: 0,
+              duration: 0.5,
+              ease: 'back.out(2.4)',
+              clearProps: CLEAR,
+            })
+            .from(
+              content,
+              {
+                x: side * (wide ? 48 : 28),
+                opacity: 0,
+                duration: 0.9,
+                clearProps: CLEAR,
+              },
+              '<0.1',
+            )
+        })
+      })
+
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+
   return (
-    <section id="process" className="section bg-primary">
+    <section ref={root} id="process" className="section bg-primary">
       <div className="container">
         {/* Section Header */}
-        <header className="text-center">
+        <header data-reveal className="text-center">
           <h2 className="heading text-5xl font-medium md:text-[3.5rem]">
             The Process
           </h2>
@@ -44,10 +118,11 @@ export default function TheProcess() {
         </header>
 
         {/* Timeline */}
-        <div className="relative  mt-16 max-w-[960px]">
+        <div data-process="timeline" className="relative  mt-16 max-w-[960px]">
           {/* Timeline Line */}
           <div
             aria-hidden="true"
+            data-process="track"
             className="
               absolute
               bottom-0
@@ -59,7 +134,12 @@ export default function TheProcess() {
               md:left-1/2
               md:-translate-x-1/2
             "
-          />
+          >
+            <span
+              data-process="fill"
+              className="absolute inset-0 origin-top bg-secondary-highlighted"
+            />
+          </div>
 
           <div className="flex flex-col gap-12 md:gap-0">
             {processSteps.map((step, index) => {
@@ -68,6 +148,7 @@ export default function TheProcess() {
               return (
                 <article
                   key={step.title}
+                  data-process="step"
                   className="
                     relative
                     min-h-0
@@ -81,6 +162,7 @@ export default function TheProcess() {
                 >
                   {/* Content */}
                   <div
+                    data-process="content"
                     className={`
                       max-w-[360px]
 
@@ -105,6 +187,7 @@ export default function TheProcess() {
                   {/* Timeline Dot */}
                   <span
                     aria-hidden="true"
+                    data-process="dot"
                     className="
                       absolute
                       left-4

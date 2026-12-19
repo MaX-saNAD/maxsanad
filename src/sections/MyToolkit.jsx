@@ -10,10 +10,9 @@ import {
 } from 'react-icons/fa'
 
 import {
-  SiMongodb,
+  SiPostgresql,
   SiExpress,
   SiFigma,
-  SiGreensock,
   SiWebflow,
   SiElementor,
   SiTailwindcss,
@@ -40,10 +39,6 @@ const frontEndTools = [
     name: 'Tailwind CSS',
     icon: SiTailwindcss,
   },
-  {
-    name: 'GSAP',
-    icon: SiGreensock,
-  },
 ]
 
 const backEndTools = [
@@ -52,8 +47,8 @@ const backEndTools = [
     icon: FaNodeJs,
   },
   {
-    name: 'MongoDB',
-    icon: SiMongodb,
+    name: 'PostgreSQL',
+    icon: SiPostgresql,
   },
   {
     name: 'Express',
@@ -94,14 +89,20 @@ const cmsTools = [
 function ToolkitCategory({ title, tools }) {
   return (
     <div className="text-center">
-      <h3 className="heading text-3xl font-medium md:text-4xl">{title}</h3>
+      <h3 data-reveal className="heading text-3xl font-medium md:text-4xl">
+        {title}
+      </h3>
 
       <div className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-7">
         {tools.map(({ name, icon: Icon }) => (
-          <div key={name} className="flex w-[75px] flex-col items-center">
+          <div
+            key={name}
+            data-reveal="scale"
+            className="group flex w-[75px] flex-col items-center"
+          >
             <Icon
               aria-hidden="true"
-              className="text-[3.25rem] text-secondary-highlighted"
+              className="text-[3.25rem] text-secondary-highlighted transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110"
             />
 
             <span className="paragraph mt-2 whitespace-nowrap text-lg">
@@ -119,7 +120,7 @@ export default function MyToolkit() {
     <section id="toolkit" className="section bg-primary-gradient">
       <div className="container ">
         {/* Section Header */}
-        <header className="text-center">
+        <header data-reveal className="text-center">
           <h2 className="heading text-5xl font-medium md:text-[3.5rem]">
             My Toolkit
           </h2>

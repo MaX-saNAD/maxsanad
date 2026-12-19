@@ -7,7 +7,7 @@ export default function FeaturedWork() {
     <section id="projects" className="section bg-primary-gradient">
       <div className="container">
         {/* Section Header */}
-        <header className="mb-17 text-center">
+        <header data-reveal className="mb-17 text-center">
           <h2
             className="
               heading
@@ -37,6 +37,7 @@ export default function FeaturedWork() {
         <article>
           {/* Project Title */}
           <h3
+            data-reveal="left"
             className="
               font-paragraph
               text-2xl
@@ -64,6 +65,7 @@ export default function FeaturedWork() {
           >
             {/* Challenge */}
             <fieldset
+              data-reveal
               className="
                 rounded-[14px]
                 border-2
@@ -112,6 +114,7 @@ export default function FeaturedWork() {
 
             {/* Process */}
             <fieldset
+              data-reveal
               className="
                 rounded-[14px]
                 border-2
@@ -164,6 +167,7 @@ export default function FeaturedWork() {
 
           {/* Project Preview */}
           <div
+            data-reveal="scale"
             className="
               mx-auto
               mt-8
@@ -179,6 +183,10 @@ export default function FeaturedWork() {
               <img
                 src={gameinnPreview}
                 alt="GameINN Station website preview"
+                width={2200}
+                height={1100}
+                loading="lazy"
+                decoding="async"
                 className="
                   aspect-video
                   h-auto
@@ -196,6 +204,7 @@ export default function FeaturedWork() {
 
           {/* Project Links */}
           <div
+            data-reveal
             className="
               mt-8
               flex
@@ -287,6 +296,7 @@ export default function FeaturedWork() {
 
           {/* Outcome */}
           <fieldset
+            data-reveal
             className="
               mx-auto
               mt-12
