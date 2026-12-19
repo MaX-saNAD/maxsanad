@@ -171,3 +171,19 @@ textarea {
 }
 
 @import './utilities.css';
+/* Pre-render: hide only what GSAP will animate in, until React has hydrated. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.hydrated)
+    :is(
+      [data-reveal],
+      [data-split],
+      [data-process='step'],
+      [data-hero='title'],
+      [data-hero='sub'],
+      [data-hero='cta'],
+      [data-hero='role-text'],
+      header
+    ) {
+    visibility: hidden;
+  }
+}

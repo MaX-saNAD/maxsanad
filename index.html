@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- SEO -->
-    <title>Max Sanad | Full Stack Developer</title>
+    <title>Max Sanad | Web Developer & Designer</title>
 
     <meta
       name="description"
@@ -32,6 +32,16 @@
     <meta property="og:type" content="website" />
 
     <meta property="og:image" content="/preview.png" />
+
+    <!-- Pre-rendered content stays hidden (only the animated bits) until React
+         has attached to it, so there is no flash before the intro animation.
+         The timeout is a safety net: if JS fails, show everything anyway. -->
+    <script>
+      document.documentElement.classList.add('js')
+      setTimeout(function () {
+        document.documentElement.classList.add('hydrated')
+      }, 4000)
+    </script>
   </head>
   <body>
     <div id="root"></div>
