@@ -1,0 +1,39 @@
+From 9c380873d71557df44077f59a75e24f13ea6523a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 22:07:36 +0200
+Subject: [PATCH] Add robots.txt and sitemap.xml
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Ljp1ZfPVqUk9Hg8HGRCNd2
+---
+ public/robots.txt  | 4 ++++
+ public/sitemap.xml | 6 ++++++
+ 2 files changed, 10 insertions(+)
+ create mode 100644 public/robots.txt
+ create mode 100644 public/sitemap.xml
+
+diff --git a/public/robots.txt b/public/robots.txt
+new file mode 100644
+index 0000000..d569645
+--- /dev/null
++++ b/public/robots.txt
+@@ -0,0 +1,4 @@
++User-agent: *
++Allow: /
++
++Sitemap: https://maxsanad.vercel.app/sitemap.xml
+diff --git a/public/sitemap.xml b/public/sitemap.xml
+new file mode 100644
+index 0000000..511eb7e
+--- /dev/null
++++ b/public/sitemap.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
++  <url><loc>https://maxsanad.vercel.app/</loc></url>
++  <url><loc>https://maxsanad.vercel.app/services/</loc></url>
++  <url><loc>https://maxsanad.vercel.app/links/</loc></url>
++</urlset>
+-- 
+2.43.0
+
