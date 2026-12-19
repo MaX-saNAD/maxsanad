@@ -1,0 +1,716 @@
+From a47b215580b0044b9b0e6b90807d37729b2b2f51 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:09:53 +0200
+Subject: [PATCH] Add navbar to Services and Links, rotating hero role
+
+- Navbar on /services and /links; nav links go to /#section when not on Home
+  (new NavItem), top spacing added so content never sits under the navbar
+- Hero role line cycles Web Developer -> Web Designer -> Software Developer
+  with a distinct look each (casual white / colourful display font /
+  green monospace terminal) and 5 transition styles: morph, typewriter,
+  flip, glitch, pop
+- Transform/opacity only, pauses when the hero is off-screen, static
+  "Web Developer" under prefers-reduced-motion
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Ljp1ZfPVqUk9Hg8HGRCNd2
+---
+ src/components/layout/NavItem.jsx  |  26 ++
+ src/components/layout/NavLinks.jsx |  53 ++--
+ src/components/layout/Navbar.jsx   |   5 +-
+ src/components/ui/RotatingRole.jsx | 379 +++++++++++++++++++++++++++++
+ src/pages/LinkTree.jsx             |  10 +-
+ src/pages/TheServices.jsx          |   4 +-
+ src/sections/Hero.jsx              |  16 +-
+ src/styles/global.css              |  32 +++
+ 8 files changed, 470 insertions(+), 55 deletions(-)
+ create mode 100644 src/components/layout/NavItem.jsx
+ create mode 100644 src/components/ui/RotatingRole.jsx
+
+diff --git a/src/components/layout/NavItem.jsx b/src/components/layout/NavItem.jsx
+new file mode 100644
+index 0000000..c76643f
+--- /dev/null
++++ b/src/components/layout/NavItem.jsx
+@@ -0,0 +1,26 @@
++import { useLocation } from 'react-router'
++import { HashLink } from 'react-router-hash-link'
++
++/**
++ * Navigation link to a section of the home page.
++ * `href` is a hash like "#about".
++ *  - On the home page it stays a plain anchor (same behaviour as before).
++ *  - On any other page it navigates home first, e.g. "/#about".
++ */
++export default function NavItem({ href, children, ...props }) {
++  const { pathname } = useLocation()
++
++  if (pathname === '/') {
++    return (
++      <a href={href} {...props}>
++        {children}
++      </a>
++    )
++  }
++
++  return (
++    <HashLink to={`/${href}`} {...props}>
++      {children}
++    </HashLink>
++  )
++}
+diff --git a/src/components/layout/NavLinks.jsx b/src/components/layout/NavLinks.jsx
+index a011004..d7b4860 100644
+--- a/src/components/layout/NavLinks.jsx
++++ b/src/components/layout/NavLinks.jsx
+@@ -1,3 +1,5 @@
++import NavItem from './NavItem'
++
+ const links = [
+   {
+     label: 'My Work',
+@@ -17,12 +19,15 @@ const links = [
+   },
+ ]
+ 
++const desktopLinkClass =
++  'font-heading text-xl font-medium transition-all duration-300 hover:scale-102 hover:text-accent'
++
+ function NavLinks({ mobile = false, onNavigate }) {
+   if (mobile) {
+     return (
+       <div className="flex flex-col p-6">
+         {links.map((link) => (
+-          <a
++          <NavItem
+             key={link.label}
+             href={link.href}
+             onClick={onNavigate}
+@@ -40,41 +45,25 @@ function NavLinks({ mobile = false, onNavigate }) {
+             "
+           >
+             {link.label}
+-          </a>
++          </NavItem>
+         ))}
+       </div>
+     )
+   }
+ 
+   return (
+-    <div
+-      className="
+-        
+-w-full
+-         mx-auto
+-      "
+-    >
+-      <div
+-        className="flex items-center justify-center  gap-20 lg:gap-40"
+-      >
++    <div className="w-full mx-auto">
++      <div className="flex items-center justify-center  gap-20 lg:gap-40">
+         {links.slice(0, 2).map((link) => (
+-          <a
++          <NavItem
+             key={link.label}
+             href={link.href}
+-            className="
+-              font-heading
+-              text-xl
+-              font-medium
+-              transition-all
+-              duration-300
+-              hover:scale-102
+-              hover:text-accent
+-            "
++            className={desktopLinkClass}
+           >
+             {link.label}
+-          </a>
++          </NavItem>
+         ))}
+-        <a
++        <NavItem
+           href="#hero"
+           className="
+           font-heading
+@@ -86,23 +75,15 @@ w-full
+         "
+         >
+           XS
+-        </a>
++        </NavItem>
+         {links.slice(2).map((link) => (
+-          <a
++          <NavItem
+             key={link.label}
+             href={link.href}
+-            className="
+-              font-heading
+-              text-xl
+-              font-medium
+-              transition-all
+-              duration-300
+-              hover:scale-102
+-              hover:text-accent
+-            "
++            className={desktopLinkClass}
+           >
+             {link.label}
+-          </a>
++          </NavItem>
+         ))}
+       </div>
+ 
+diff --git a/src/components/layout/Navbar.jsx b/src/components/layout/Navbar.jsx
+index f3b2e82..49a141a 100644
+--- a/src/components/layout/Navbar.jsx
++++ b/src/components/layout/Navbar.jsx
+@@ -1,5 +1,6 @@
+ import { useRef, useState } from 'react'
+ import NavLinks from './NavLinks'
++import NavItem from './NavItem'
+ import { gsap, useGSAP, MEDIA } from '../../lib/motion'
+ 
+ function Navbar() {
+@@ -45,7 +46,7 @@ function Navbar() {
+           </div>
+ 
+           {/* Mobile Logo */}
+-          <a
++          <NavItem
+             href="#hero"
+             className="
+               font-heading
+@@ -58,7 +59,7 @@ function Navbar() {
+             "
+           >
+             XS
+-          </a>
++          </NavItem>
+ 
+           {/* Mobile Menu Button */}
+           <button
+diff --git a/src/components/ui/RotatingRole.jsx b/src/components/ui/RotatingRole.jsx
+new file mode 100644
+index 0000000..61332ed
+--- /dev/null
++++ b/src/components/ui/RotatingRole.jsx
+@@ -0,0 +1,379 @@
++import { useRef } from 'react'
++import { gsap, ScrollTrigger, useGSAP, MEDIA } from '../../lib/motion'
++
++/**
++ * Hero role line that keeps changing:
++ *
++ *   Web Developer  ->  Web Designer  ->  Software Developer  ->  (repeat)
++ *
++ * Each phrase has its own look:
++ *   Web Developer      casual body font, white
++ *   Web Designer       display font, every letter its own colour, wavy
++ *   Software Developer monospace, terminal green, blinking block cursor
++ *
++ * Five transition styles are used across the loop:
++ *   morph       "Developer" turns into "Designer" letter by letter
++ *   typewriter  backspace, then type the next phrase
++ *   flip        letters flip away / in on the X axis
++ *   glitch      jitter + flicker + scrambled characters
++ *   pop         letters shrink out / spring in from the centre
++ *
++ * Only transform / opacity animate. The loop pauses when the hero is
++ * off-screen, and with reduced motion the static "Web Developer" shows.
++ */
++
++const colorAt = (i, n = 12) =>
++  `hsl(${(340 + (i / (n - 1)) * 290) % 360} 92% 66%)`
++
++function Chars({ text, className = '', colorFrom }) {
++  return [...text].map((ch, i) => (
++    <span
++      key={i}
++      data-ch
++      className={`role-ch ${className}`}
++      style={
++        colorFrom === undefined ? undefined : { '--c': colorAt(colorFrom + i) }
++      }
++    >
++      {ch}
++    </span>
++  ))
++}
++
++function Caret({ block = false }) {
++  return (
++    <span
++      data-caret
++      aria-hidden="true"
++      className={`role-caret ml-[0.12em] hidden bg-current align-[-0.08em] ${
++        block ? 'h-[0.9em] w-[0.5em]' : 'h-[0.9em] w-[0.07em]'
++      }`}
++    />
++  )
++}
++
++const RESET = {
++  opacity: 1,
++  x: 0,
++  y: 0,
++  xPercent: 0,
++  yPercent: 0,
++  scale: 1,
++  rotationX: 0,
++  skewX: 0,
++}
++
++const GLYPHS = '!<>-_\\/[]{}=+*^?#01'
++
++// Order of the loop: [from, to, transition style]
++const SEQUENCE = [
++  ['dev', 'design', 'morph'],
++  ['design', 'sw', 'typewriter'],
++  ['sw', 'dev', 'flip'],
++  ['dev', 'design', 'morph'],
++  ['design', 'sw', 'glitch'],
++  ['sw', 'dev', 'pop'],
++]
++
++export default function RotatingRole() {
++  const root = useRef(null)
++
++  useGSAP(
++    () => {
++      const mm = gsap.matchMedia()
++
++      mm.add(MEDIA.motion, () => {
++        const el = root.current
++        const layer = (id) => el.querySelector(`[data-role="${id}"]`)
++        const L = { dev: layer('dev'), design: layer('design'), sw: layer('sw') }
++
++        const outWrap = L.design.querySelector('[data-morph="out"]')
++        const inWrap = L.design.querySelector('[data-morph="in"]')
++        const allChars = (l) => gsap.utils.toArray(l.querySelectorAll('[data-ch]'))
++        // Characters that make up the phrase as it is normally shown.
++        const chars = (l) =>
++          allChars(l).filter((c) => !c.closest('[data-morph="out"]'))
++        const caretOf = (l) => l.querySelector('[data-caret]')
++
++        const outChars = allChars(outWrap)
++        const inChars = allChars(inWrap)
++        const designChars = chars(L.design) // "Web Designer", 12 letters
++
++        // Remember the real letters so scramble effects can restore them.
++        Object.values(L).forEach((l) =>
++          allChars(l).forEach((c) => {
++            c.dataset.o = c.textContent
++          }),
++        )
++
++        // Start state: "Web Developer" visible, the others hidden.
++        gsap.set([L.design, L.sw], { autoAlpha: 0 })
++        gsap.set(caretOf(L.sw), { display: 'inline-block' })
++
++        const scramble = (t, list, duration, at) => {
++          const p = { v: 0 }
++          t.to(
++            p,
++            {
++              v: 1,
++              duration,
++              ease: 'none',
++              onUpdate() {
++                const done = Math.floor(p.v * list.length)
++                list.forEach((c, i) => {
++                  c.textContent =
++                    i < done || c.dataset.o === ' '
++                      ? c.dataset.o
++                      : GLYPHS[(Math.random() * GLYPHS.length) | 0]
++                })
++              },
++              onComplete() {
++                list.forEach((c) => (c.textContent = c.dataset.o))
++              },
++            },
++            at,
++          )
++        }
++
++        const FORMS = {
++          // "Developer" -> "Designer": shared letters stay, the middle swaps,
++          // then a wave flips every letter into the colourful display style.
++          morph() {
++            const t = gsap.timeline()
++            t.call(() =>
++              designChars.forEach((c) => c.removeAttribute('data-styled')),
++            )
++            t.set(outWrap, { display: 'inline' })
++            t.set(inWrap, { display: 'none' })
++            t.set([...outChars, ...designChars], RESET)
++            // Identical look to the "Web Developer" layer, so the swap is invisible.
++            t.set(L.design, { autoAlpha: 1 })
++            t.set(L.dev, { autoAlpha: 0 })
++
++            t.to(outChars, {
++              yPercent: -110,
++              opacity: 0,
++              duration: 0.35,
++              stagger: 0.05,
++              ease: 'power2.in',
++            })
++            t.set(outWrap, { display: 'none' })
++            t.set(inWrap, { display: 'inline' })
++            t.set(inChars, { yPercent: 110, opacity: 0 })
++            t.to(inChars, {
++              yPercent: 0,
++              opacity: 1,
++              duration: 0.45,
++              stagger: 0.07,
++              ease: 'back.out(2)',
++            })
++
++            const wave = gsap.timeline()
++            designChars.forEach((c, i) => {
++              const s = i * 0.05
++              wave.to(
++                c,
++                {
++                  rotationX: 90,
++                  transformPerspective: 500,
++                  duration: 0.16,
++                  ease: 'power1.in',
++                },
++                s,
++              )
++              wave.call(() => c.setAttribute('data-styled', ''), null, s + 0.16)
++              wave.to(
++                c,
++                { rotationX: 0, duration: 0.4, ease: 'back.out(2.2)' },
++                s + 0.16,
++              )
++            })
++            t.add(wave, '+=0.25')
++            return t
++          },
++
++          typewriter(out, inn) {
++            const t = gsap.timeline()
++            const co = chars(out)
++            const ci = chars(inn)
++            const caret = caretOf(inn)
++            t.to([...co].reverse(), {
++              opacity: 0,
++              duration: 0.01,
++              stagger: 0.025,
++            })
++            t.set(out, { autoAlpha: 0 }).set(co, RESET)
++            t.set(ci, { opacity: 0 })
++            t.set(inn, { autoAlpha: 1 })
++            t.set(caret, { display: 'inline-block' })
++            t.to(ci, { opacity: 1, duration: 0.01, stagger: 0.055 })
++            if (inn !== L.sw) t.set(caret, { display: 'none' }, '+=0.35')
++            return t
++          },
++
++          flip(out, inn) {
++            const t = gsap.timeline()
++            const co = chars(out)
++            const ci = chars(inn)
++            t.to(co, {
++              rotationX: 90,
++              opacity: 0,
++              transformPerspective: 500,
++              duration: 0.25,
++              stagger: 0.015,
++              ease: 'power2.in',
++            })
++            t.set(out, { autoAlpha: 0 }).set(co, RESET)
++            t.set(ci, { rotationX: -90, opacity: 0, transformPerspective: 500 })
++            t.set(inn, { autoAlpha: 1 })
++            t.to(ci, {
++              rotationX: 0,
++              opacity: 1,
++              duration: 0.45,
++              stagger: 0.025,
++              ease: 'back.out(1.7)',
++            })
++            return t
++          },
++
++          pop(out, inn) {
++            const t = gsap.timeline()
++            const co = chars(out)
++            const ci = chars(inn)
++            t.to(co, {
++              scale: 0,
++              opacity: 0,
++              duration: 0.25,
++              stagger: { each: 0.015, from: 'center' },
++              ease: 'back.in(2)',
++            })
++            t.set(out, { autoAlpha: 0 }).set(co, RESET)
++            t.set(ci, { scale: 0, opacity: 0 })
++            t.set(inn, { autoAlpha: 1 })
++            t.to(ci, {
++              scale: 1,
++              opacity: 1,
++              duration: 0.5,
++              stagger: { each: 0.03, from: 'center' },
++              ease: 'back.out(2.4)',
++            })
++            return t
++          },
++
++          glitch(out, inn) {
++            const t = gsap.timeline()
++            const ci = chars(inn)
++            t.to(out, {
++              keyframes: [
++                { x: -8, skewX: 14, opacity: 0.55, duration: 0.05 },
++                { x: 9, skewX: -16, opacity: 1, duration: 0.05 },
++                { x: -4, skewX: 8, opacity: 0.25, duration: 0.05 },
++                { x: 6, skewX: -10, opacity: 0.9, duration: 0.05 },
++                { x: 0, skewX: 0, opacity: 0, duration: 0.08 },
++              ],
++            })
++            t.set(out, { autoAlpha: 0, x: 0, skewX: 0 })
++            t.set(inn, { autoAlpha: 0, x: 10, skewX: -12 })
++            t.to(inn, {
++              keyframes: [
++                { autoAlpha: 1, x: -7, skewX: 12, duration: 0.05 },
++                { autoAlpha: 0.2, x: 5, skewX: -8, duration: 0.05 },
++                { autoAlpha: 1, x: -3, skewX: 6, duration: 0.05 },
++                { autoAlpha: 0.5, x: 2, skewX: -3, duration: 0.05 },
++                { autoAlpha: 1, x: 0, skewX: 0, duration: 0.08 },
++              ],
++            })
++            scramble(t, ci, 0.55, '<')
++            return t
++          },
++        }
++
++        const master = gsap.timeline({ repeat: -1, delay: 2.6 })
++        SEQUENCE.forEach(([from, to, form]) => {
++          master.add(FORMS[form](L[from], L[to]))
++          if (to === 'design') {
++            // The colourful phrase gets a gentle wave while it is on screen.
++            master.to(designChars, {
++              y: -5,
++              duration: 0.5,
++              ease: 'sine.inOut',
++              stagger: 0.06,
++              repeat: 3,
++              yoyo: true,
++            })
++          } else {
++            master.to({}, { duration: 2.4 })
++          }
++        })
++
++        // No work while the hero is scrolled out of view.
++        ScrollTrigger.create({
++          trigger: el,
++          start: 'top bottom',
++          end: 'bottom top',
++          onToggle: (self) => master.paused(!self.isActive),
++        })
++
++        return () => {
++          Object.values(L).forEach((l) =>
++            allChars(l).forEach((c) => (c.textContent = c.dataset.o)),
++          )
++        }
++      })
++
++      return () => mm.revert()
++    },
++    { scope: root },
++  )
++
++  return (
++    <h2
++      ref={root}
++      data-hero="role-text"
++      className="relative h-[1.1em] text-2xl leading-none sm:text-3xl md:text-4xl lg:text-5xl"
++    >
++      <span className="sr-only">
++        Web Developer, Web Designer and Software Developer
++      </span>
++
++      {/* 1. Web Developer: casual, white (the original look) */}
++      <span
++        data-role="dev"
++        aria-hidden="true"
++        className="absolute bottom-0 right-0 whitespace-nowrap font-body font-black leading-none text-text"
++      >
++        <Chars text="Web Developer" />
++        <Caret />
++      </span>
++
++      {/* 2. Web Designer: lively display font, every letter its own colour.
++          Starts as "Web Developer" so it can morph into "Web Designer". */}
++      <span
++        data-role="design"
++        aria-hidden="true"
++        className="role-design invisible absolute bottom-0 right-0 whitespace-nowrap font-body font-black leading-none text-text"
++      >
++        <Chars text="Web De" colorFrom={0} />
++        <span data-morph="out">
++          <Chars text="velop" />
++        </span>
++        <span data-morph="in" className="hidden">
++          <Chars text="sign" colorFrom={6} />
++        </span>
++        <Chars text="er" colorFrom={10} />
++        <Caret />
++      </span>
++
++      {/* 3. Software Developer: terminal look, monospace, green */}
++      <span
++        data-role="sw"
++        aria-hidden="true"
++        className="invisible absolute bottom-0 right-0 whitespace-nowrap font-mono text-[0.78em] font-bold leading-none text-emerald-400 [text-shadow:0_0_16px_rgba(52,211,153,0.45)]"
++      >
++        <Chars text="$ " className="text-emerald-400/55" />
++        <Chars text="Software Developer" />
++        <Caret block />
++      </span>
++    </h2>
++  )
++}
+diff --git a/src/pages/LinkTree.jsx b/src/pages/LinkTree.jsx
+index ed3c319..8c3aac0 100644
+--- a/src/pages/LinkTree.jsx
++++ b/src/pages/LinkTree.jsx
+@@ -1,6 +1,7 @@
+ import { useRef } from 'react'
+ import { FaLinkedinIn, FaInstagram, FaGithub } from 'react-icons/fa'
+ import { useReveal } from '../lib/motion'
++import Navbar from '../components/layout/Navbar'
+ 
+ import { SiUpwork } from 'react-icons/si'
+ 
+@@ -55,6 +56,8 @@ function LinkTree() {
+         bg-[linear-gradient(122deg,#0D1219_0%,#242F40_100%)]
+       "
+     >
++      <Navbar />
++
+       <div
+         className="
+           container
+@@ -62,8 +65,11 @@ function LinkTree() {
+           min-h-screen
+           items-center
+           justify-center
+-          py-16
+-          sm:py-20
++          pb-16
++          pt-28
++
++          sm:pb-20
++          sm:pt-32
+         "
+       >
+         <div className="w-full max-w-[620px]">
+diff --git a/src/pages/TheServices.jsx b/src/pages/TheServices.jsx
+index 0c8026d..a3f82d7 100644
+--- a/src/pages/TheServices.jsx
++++ b/src/pages/TheServices.jsx
+@@ -2,6 +2,7 @@ import { useRef } from 'react'
+ import { FiArrowUpRight } from 'react-icons/fi'
+ import { HashLink } from 'react-router-hash-link'
+ import ScrollProgress from '../components/ui/ScrollProgress'
++import Navbar from '../components/layout/Navbar'
+ import { useReveal } from '../lib/motion'
+ 
+ const services = [
+@@ -84,8 +85,9 @@ function Services() {
+   return (
+     <main ref={root} className="bg-primary-gradient">
+       <ScrollProgress />
++      <Navbar />
+       {/* Hero */}
+-      <section className="section">
++      <section className="section pt-36 md:pt-40">
+         <div className="container">
+           <div className="max-w-[900px]">
+             <h1
+diff --git a/src/sections/Hero.jsx b/src/sections/Hero.jsx
+index 921c5cb..e5b43d7 100644
+--- a/src/sections/Hero.jsx
++++ b/src/sections/Hero.jsx
+@@ -1,6 +1,7 @@
+ import { useRef } from 'react'
+ import { Link } from 'react-router'
+ import Navbar from '../components/layout/Navbar.jsx'
++import RotatingRole from '../components/ui/RotatingRole.jsx'
+ import { gsap, SplitText, useGSAP, MEDIA } from '../lib/motion'
+ 
+ const CLEAR = 'opacity,transform,translate,scale'
+@@ -245,20 +246,7 @@ function Hero() {
+                 lg:right-15
+               "
+             >
+-              <h2
+-                data-hero="role-text"
+-                className="
+-                  font-body
+-                  text-2xl
+-                  font-black
+-
+-                  sm:text-3xl
+-                  md:text-4xl
+-                  lg:text-5xl
+-                "
+-              >
+-                Web Developer
+-              </h2>
++              <RotatingRole />
+             </div>
+           </div>
+         </div>
+diff --git a/src/styles/global.css b/src/styles/global.css
+index 793e18e..66e134c 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -112,4 +112,36 @@ textarea {
+   font: inherit;
+ }
+ 
++/* ==========================
++   Hero rotating role
++========================== */
++
++.role-ch {
++  display: inline-block;
++  white-space: pre;
++}
++
++/* "Web Designer": display font + per-letter colour once a letter is styled */
++.role-design .role-ch[data-styled] {
++  font-family: var(--font-heading);
++  font-weight: 600;
++  color: var(--c);
++}
++
++.role-caret {
++  animation: role-blink 1.05s steps(1) infinite;
++}
++
++@keyframes role-blink {
++  50% {
++    opacity: 0;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .role-caret {
++    animation: none;
++  }
++}
++
+ @import './utilities.css';
+\ No newline at end of file
+-- 
+2.43.0
+

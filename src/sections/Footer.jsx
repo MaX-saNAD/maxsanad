@@ -2,6 +2,7 @@ export default function Footer() {
   return (
     <footer className="bg-primary">
       <div
+        data-reveal="fade"
         className="
           container
           flex

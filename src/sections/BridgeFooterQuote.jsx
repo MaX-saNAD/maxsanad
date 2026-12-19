@@ -4,6 +4,7 @@ export default function BridgeFooterQuote() {
       <div className="container">
         <div className="mx-auto max-w-[1200px] text-center">
           <p
+            data-split
             className="
               heading
               text-3xl
@@ -19,6 +20,7 @@ export default function BridgeFooterQuote() {
           </p>
 
           <p
+            data-split
             className="
               heading
               mt-8
@@ -35,6 +37,7 @@ export default function BridgeFooterQuote() {
           </p>
 
           <p
+            data-split
             className="
               heading
               mt-8

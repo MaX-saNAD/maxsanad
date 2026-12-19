@@ -1,11 +1,33 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import NavLinks from './NavLinks'
+import NavItem from './NavItem'
+import { gsap, useGSAP, MEDIA } from '../../lib/motion'
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const headerRef = useRef(null)
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      mm.add(MEDIA.motion, () => {
+        gsap.from(headerRef.current, {
+          y: -24,
+          opacity: 0,
+          duration: 0.9,
+          delay: 0.2,
+          clearProps: 'opacity,transform,translate,scale',
+        })
+      })
+
+      return () => mm.revert()
+    },
+    { scope: headerRef },
+  )
 
   return (
-    <header className="absolute inset-x-0 top-0 z-50">
+    <header ref={headerRef} className="absolute inset-x-0 top-0 z-50">
       <div className="container">
         <nav
           className="
@@ -24,7 +46,7 @@ function Navbar() {
           </div>
 
           {/* Mobile Logo */}
-          <a
+          <NavItem
             href="#hero"
             className="
               font-heading
@@ -37,7 +59,7 @@ function Navbar() {
             "
           >
             XS
-          </a>
+          </NavItem>
 
           {/* Mobile Menu Button */}
           <button

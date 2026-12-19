@@ -1,7 +1,7 @@
 import { FiCode, FiZap, FiTarget } from 'react-icons/fi'
 import { LuPalette } from 'react-icons/lu'
 
-import aboutImage from '../assets/images/about.png'
+import aboutImage from '../assets/images/about.webp'
 
 const principles = [
   {
@@ -33,12 +33,16 @@ export default function About() {
         {/* Main About Content */}
         <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-20 ">
           {/* Portrait */}
-          <div className="relative mx-auto w-full max-w-[700px] ">
+          <div data-reveal="left" className="relative mx-auto w-full max-w-[700px] ">
             {/* Image */}
             <div className="relative overflow-hidden rounded-[14px] border-b-2 border-secondary ">
               <img
                 src={aboutImage}
                 alt="Max Sanad"
+                width={720}
+                height={720}
+                loading="lazy"
+                decoding="async"
                 className="w-full object-cover"
               />
             </div>
@@ -72,24 +76,33 @@ export default function About() {
           {/* Content */}
           <div>
             {/* Eyebrow */}
-            <p className="font-paragraph text-lg font-medium text-secondary-highlighted">
+            <p
+              data-reveal
+              className="font-paragraph text-lg font-medium text-secondary-highlighted"
+            >
               Beyond the code
             </p>
 
             {/* Heading */}
-            <h2 className="heading mt-2 text-4xl font-medium md:text-5xl">
+            <h2 data-split className="heading mt-2 text-4xl font-medium md:text-5xl">
               Hi, I'm Max Sanad.
             </h2>
 
             {/* Subheading */}
-            <p className="paragraph mt-5 text-2xl leading-[1.35] md:text-3xl">
+            <p
+              data-reveal
+              className="paragraph mt-5 text-2xl leading-[1.35] md:text-3xl"
+            >
               Designer by mindset.
               <br />
               Developer by execution.
             </p>
 
             {/* Description */}
-            <div className="paragraph mt-8 space-y-6 text-lg leading-[1.6]">
+            <div
+              data-reveal
+              className="paragraph mt-8 space-y-6 text-lg leading-[1.6]"
+            >
               <p>
                 I don't believe great websites start with code. They start with
                 understanding the business, the people behind it, and the
@@ -118,7 +131,10 @@ export default function About() {
             </div>
 
             {/* Intent Box */}
-            <div className="mt-8 mx-auto w-fit rounded-[14px] bg-secondary-deep px-7 py-5 text-center">
+            <div
+              data-reveal="scale"
+              className="mt-8 mx-auto w-fit rounded-[14px] bg-secondary-deep px-7 py-5 text-center"
+            >
               <p className="font-heading text-xl font-medium text-secondary-highlighted">
                 Built with intention.
               </p>
@@ -133,7 +149,7 @@ export default function About() {
         {/* Principles */}
         <div className="mt-24 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-2 max-w-[952px] sm:mx-auto">
           {principles.map(({ title, description, icon: Icon }) => (
-            <div key={title} className="flex items-start gap-5">
+            <div key={title} data-reveal className="flex items-start gap-5">
               <Icon
                 aria-hidden="true"
                 className="mt-1 shrink-0 text-[3rem] text-text"

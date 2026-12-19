@@ -1,5 +1,9 @@
+import { useRef } from 'react'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { HashLink } from 'react-router-hash-link'
+import ScrollProgress from '../components/ui/ScrollProgress'
+import Navbar from '../components/layout/Navbar'
+import { useReveal } from '../lib/motion'
 
 const services = [
   {
@@ -59,7 +63,7 @@ const services = [
       ['With Simple Backend', '$200 - $350'],
       ['With Authentication', '$300 - $500'],
     ],
-    technologies: 'React + Node.js + MongoDB',
+    technologies: 'React + Node.js + PostgreSQL',
   },
 
   {
@@ -75,13 +79,19 @@ const services = [
 ]
 
 function Services() {
+  const root = useRef(null)
+  useReveal(root)
+
   return (
-    <main className="bg-primary-gradient">
+    <main ref={root} className="bg-primary-gradient">
+      <ScrollProgress />
+      <Navbar />
       {/* Hero */}
-      <section className="section">
+      <section className="section pt-36 md:pt-40">
         <div className="container">
           <div className="max-w-[900px]">
             <h1
+              data-split
               className="
                 heading
                 text-5xl
@@ -95,6 +105,7 @@ function Services() {
             </h1>
 
             <p
+              data-reveal
               className="
                 paragraph
                 mt-5
@@ -126,12 +137,16 @@ function Services() {
             {services.map((service) => (
               <article
                 key={service.title}
+                data-reveal
                 className="
                   rounded-[18px]
                   border-2
                   border-secondary
                   bg-primary/30
                   p-8
+                  transition-colors
+                  duration-300
+                  hover:border-secondary-highlighted
 
                   lg:p-10
                 "
@@ -223,6 +238,7 @@ function Services() {
       <section className="section pt-0">
         <div className="container">
           <div
+            data-reveal="scale"
             className="
               rounded-[18px]
               border-2

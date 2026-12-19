@@ -1,6 +1,8 @@
+import { useRef } from 'react'
 import { FaGithub, FaLinkedinIn, FaInstagram } from 'react-icons/fa'
 import { FiMail, FiSend } from 'react-icons/fi'
 import { Link } from 'react-router'
+import { gsap, useGSAP, MEDIA } from '../lib/motion'
 
 const socialLinks = [
   {
@@ -26,8 +28,38 @@ const socialLinks = [
 ]
 
 export default function Contact() {
+  const root = useRef(null)
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      mm.add(MEDIA.motion, () => {
+        // Giant decorative "XS" drifts slowly against the scroll for depth.
+        gsap.fromTo(
+          root.current.querySelector('[data-parallax]'),
+          { yPercent: -8 },
+          {
+            yPercent: 8,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        )
+      })
+
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+
   return (
     <section
+      ref={root}
       id="contact"
       className="
         section
@@ -37,6 +69,7 @@ export default function Contact() {
       "
     >
       {/* Decorative XS */}
+      <div data-parallax className="pointer-events-none absolute inset-0">
       <div
         aria-hidden="true"
         className="
@@ -60,11 +93,13 @@ export default function Contact() {
       >
         XS
       </div>
+      </div>
 
       <div className="container relative z-10">
         {/* Heading + Description */}
         <div className="max-w-[950px]">
           <h2
+            data-split
             className="
               heading
               text-4xl
@@ -80,6 +115,7 @@ export default function Contact() {
           </h2>
 
           <p
+            data-reveal
             className="
               paragraph
               mt-6
@@ -116,6 +152,7 @@ export default function Contact() {
             >
               <Icon
                 aria-hidden="true"
+                data-reveal="scale"
                 className="text-[3rem] sm:text-[3.25rem]"
               />
             </a>
@@ -124,6 +161,7 @@ export default function Contact() {
 
         {/* CTA */}
         <div
+          data-reveal
           className="
             mt-12
             flex
